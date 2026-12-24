@@ -1,0 +1,4 @@
+{"data": [
+ {"slug": "python-dev-berlin", "company_name": "Epsilon GmbH", "title": "Python Developer", "description": "Django, PostgreSQL, REST API.", "remote": false, "url": "https://www.arbeitnow.com/jobs/companies/epsilon/python-dev-berlin", "tags": ["python"], "job_types": ["Full Time"], "location": "Berlin", "created_at": 1766138400},
+ {"slug": "backend-remote", "company_name": "Zeta AG", "title": "Backend Developer (Remote)", "description": "Python REST API, Docker. 3-6 years experience.", "remote": true, "url": "https://www.arbeitnow.com/jobs/companies/zeta/backend-remote", "tags": ["python"], "job_types": ["Full Time"], "location": "Remote, EMEA", "created_at": 1766138400}
+], "links": {}, "meta": {}}

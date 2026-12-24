@@ -1,0 +1,4 @@
+[{"legal": "API Terms of Service: please link back to Remote OK and mention Remote OK as the source."},
+ {"id": "11", "epoch": 1766138400, "date": "2026-12-19T10:00:00+00:00", "company": "Acme Cloud", "position": "Senior Backend Engineer (Python)", "tags": ["python", "backend"], "description": "Python, Django, PostgreSQL, Docker.", "location": "Worldwide", "salary_min": 70000, "salary_max": 90000, "url": "https://remoteok.com/remote-jobs/11"},
+ {"id": "12", "epoch": 1766052000, "date": "2026-12-18T10:00:00+00:00", "company": "Delta Apps", "position": "=HYPERLINK(\"x\") Full Stack Developer", "tags": ["react", "python"], "description": "React and Python for our clients.", "location": "Asia", "salary_min": 0, "salary_max": 0, "url": "https://remoteok.com/remote-jobs/12"}
+]

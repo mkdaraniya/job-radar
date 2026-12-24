@@ -18,6 +18,16 @@ search: no login, no account, no cookies kept between runs.
 | **Arbeitnow** | Europe and remote | Public JSON API | Yes | Many Germany/EU roles, plus remote |
 | **We Work Remotely** | Remote, worldwide | Public RSS feeds | Yes (RSS) | One feed per category |
 
+### What is sent to each source
+
+- **Remotive, Remote OK, Arbeitnow, We Work Remotely:** nothing about you. Job Radar downloads
+  the public feed (one request, cached for 6 hours) and filters it on your computer.
+- **Naukri, Indeed:** only your `search.queries`, plus the optional `location` and Indeed
+  `country`. Every report lists exactly what was sent.
+
+Naukri and Indeed results can include recruiters' email addresses and company addresses. Job Radar never
+reads those fields, so they are never stored or shown.
+
 ### Planned
 
 | Source | Region | How | Notes |

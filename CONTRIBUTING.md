@@ -24,7 +24,21 @@ contribution must keep the rules in [PRINCIPLES.md](PRINCIPLES.md).
 
 ## Development
 
-Setup instructions arrive with Phase 1 (see [ROADMAP.md](ROADMAP.md)).
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+ruff check .
+pytest -q
+```
+
+Tests block all network access (see `tests/conftest.py`). Source tests use saved samples in
+`tests/fixtures/`; use made-up company names and no real people in fixtures.
+
+Code map:
+- `job_radar/net.py`: the only HTTP client, with the allow-list
+- `job_radar/sources/`: one file per source, each turning its data into a `Job`
+- `job_radar/pipeline.py`: dedupe, filter and score (pure functions)
+- `job_radar/report.py` and `job_radar/storage.py`: the only places that write files
 
 ## Code of conduct
 

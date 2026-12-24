@@ -1,0 +1,5 @@
+{"job-count": 3, "jobs": [
+ {"id": 1, "url": "https://remotive.com/remote-jobs/software-dev/senior-backend-engineer-1", "title": "Senior Backend Engineer (Python)", "company_name": "Acme Cloud", "category": "Software Development", "tags": ["python", "django", "aws"], "job_type": "full_time", "publication_date": "2026-12-19T10:00:00", "candidate_required_location": "Worldwide", "salary": "$60k - $80k", "description": "<p>Build <b>our platform</b> APIs with Python, Django and PostgreSQL. 5+ years of experience.</p>"},
+ {"id": 2, "url": "https://remotive.com/remote-jobs/software-dev/java-developer-2", "title": "Java Developer", "company_name": "Beta Corp", "tags": ["java", "spring"], "job_type": "full_time", "publication_date": "2026-12-19T09:00:00", "candidate_required_location": "Worldwide", "description": "Java and Spring."},
+ {"id": 3, "url": "https://remotive.com/remote-jobs/software-dev/backend-developer-3", "title": "Backend Developer", "company_name": "Gamma Health", "tags": ["python"], "job_type": "full_time", "publication_date": "2026-12-18T09:00:00", "candidate_required_location": "USA Only", "description": "Python and Django REST API."}
+]}

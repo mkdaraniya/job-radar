@@ -5,12 +5,13 @@ It searches safe public job sources, removes duplicates and noise, and ranks eve
 against *your* goals with a clear reason, so you spend time applying instead of scrolling.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Status](https://img.shields.io/badge/status-v0.1%20early-orange)
+[![CI](https://github.com/mkdaraniya/job-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/mkdaraniya/job-radar/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Privacy](https://img.shields.io/badge/telemetry-none-brightgreen)
 
-> **Status:** early development. The rules, sources and design are published first so anyone
-> can review them before code lands. See the [Roadmap](ROADMAP.md).
+> **Status:** early development (v0.1). Searching, filtering, scoring and reports work today.
+> The setup wizard and resume-based setup are next. See the [Roadmap](ROADMAP.md).
 
 ---
 
@@ -104,19 +105,35 @@ Your real profile goes in `config/profile.local.yaml`, which is git-ignored.
 
 ## Quick start
 
-> Coming with Phase 1. Planned commands:
+Needs Python 3.10 or newer.
 
 ```bash
-pipx install job-radar            # or: pip install job-radar
-job-radar init                    # answer a few questions to create your profile
-job-radar init --from-resume cv.pdf   # or pre-fill it from your resume, locally
+git clone https://github.com/mkdaraniya/job-radar.git
+cd job-radar
+python3 -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -e .                  # remote job feeds only
+pip install -e ".[jobsites]"      # add Naukri and Indeed
+
+cp config/profile.example.yaml config/profile.local.yaml
+# edit config/profile.local.yaml: your roles, skills, locations, salary; turn sources on
+
+job-radar validate                # check your profile
 job-radar run                     # search, score and write the report
+job-radar sources                 # see supported sources and which are on
 job-radar clean                   # delete all stored results
 ```
 
+The report is saved in `job-radar-data/reports/` as Markdown and CSV. It shows:
+- the top jobs grouped by your location priority, each with its score, the reasons and the apply link
+- every source's status and **exactly what was sent to it**
+- how many jobs were filtered out, and why
+
+Coming in Phase 2: `job-radar init` (answer a few questions) and
+`job-radar init --from-resume cv.pdf` (pre-fill from your resume, locally).
+
 ## Roadmap
 
-- **Phase 1:** collectors, filters, scoring with reasons, local report, offline tests
+- **Phase 1 ✅:** collectors, filters, scoring with reasons, local report, offline tests
 - **Phase 2:** setup wizard and resume-based setup (local, you confirm every field)
 - **Phase 3:** application tracker, skills-gap and market report, scam/ghost-job warnings
 - **Phase 4:** company career boards (Greenhouse, Lever, Ashby)

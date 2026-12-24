@@ -34,6 +34,9 @@ experience:
   accept_range: [3, 10]  # jobs asking for experience inside this range fit best
 
 location:
+  # Where you live (a country, not an address). Used to tell which "remote worldwide" jobs
+  # you can actually take, e.g. a "USA only" remote job is skipped for someone in India.
+  home_country: "India"
   # Tiers in priority order. A job gets the score of the first tier it matches.
   # type: remote | hybrid | onsite
   tiers:
@@ -65,15 +68,17 @@ company:
   avoid: []              # company names to always skip
 
 search:
-  # Search phrases sent to job sites. Keep them short; Job Radar does the filtering.
+  # Search phrases sent to Naukri/Indeed (remote feeds are downloaded whole, nothing is sent).
+  # Keep them short and few (max 5); Job Radar does the filtering.
   queries: ["backend developer", "python developer"]
   posted_within_days: 3
   results_per_source: 25
 
 sources:
   # Every source is off until you turn it on. See docs/SOURCES.md for each one's rules.
-  naukri:       { enabled: false }
-  indeed:       { enabled: false, country: "india" }
+  # Naukri / Indeed need: pip install "job-radar[jobsites]". `location` is optional.
+  naukri:       { enabled: false, location: "" }
+  indeed:       { enabled: false, country: "india", location: "" }
   remotive:     { enabled: false }
   remoteok:     { enabled: false }
   arbeitnow:    { enabled: false }
