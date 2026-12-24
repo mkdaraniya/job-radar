@@ -1,0 +1,88 @@
+# Job Radar profile: what YOU are looking for.
+#
+# Copy this file to `config/profile.local.yaml` and edit it, or run `job-radar init` to answer
+# a few questions (or `job-radar init --from-resume my_resume.pdf` to pre-fill it locally).
+# `*.local.yaml` files are git-ignored, so your real profile is never committed.
+#
+# There are deliberately NO fields for your name, email, phone or address.
+# Job Radar does not need them, and never sends anything personal to job sites.
+
+roles:
+  # Titles you want, in priority order. The first ones score highest.
+  primary:
+    - "Senior Backend Developer"
+    - "Backend Developer"
+  secondary:
+    - "Full Stack Developer"
+  # Titles to rank lower (still shown) or exclude completely.
+  rank_lower:
+    - "Team Lead"
+    - "Engineering Manager"
+  exclude:
+    - "Intern"
+    - "Trainee"
+
+skills:
+  # Skills a job should mention to be relevant. More matches = higher score.
+  core: ["Python", "Django", "PostgreSQL", "REST API"]
+  bonus: ["Docker", "AWS", "Redis", "React"]
+  # Jobs centred on these stacks are filtered out (e.g. a different main language).
+  exclude_if_primary: ["Java", ".NET", "Salesforce"]
+
+experience:
+  years: 6               # your years of experience
+  accept_range: [3, 10]  # jobs asking for experience inside this range fit best
+
+location:
+  # Tiers in priority order. A job gets the score of the first tier it matches.
+  # type: remote | hybrid | onsite
+  tiers:
+    - name: "Remote in my country"
+      type: remote
+      countries: ["India"]
+    - name: "Remote worldwide"
+      type: remote
+      countries: ["any"]
+    - name: "Hybrid near me"
+      type: hybrid
+      cities: ["Ahmedabad", "Pune", "Gurugram"]
+    - name: "On-site in my city"
+      type: onsite
+      cities: ["Ahmedabad"]
+  # Anything that matches no tier (e.g. on-site in another city) is filtered out.
+
+salary:
+  currency: "INR"        # INR, USD, EUR, GBP, ...
+  period: "year"         # year | month | hour
+  minimum: 1200000       # jobs that list less than this rank lower
+  target: 1800000        # jobs at or above this rank higher
+  # Jobs that don't list a salary are neutral (most don't).
+
+job_types: ["fulltime", "contract"]   # fulltime | parttime | contract | internship
+
+company:
+  prefer: "product"      # product | service | any
+  avoid: []              # company names to always skip
+
+search:
+  # Search phrases sent to job sites. Keep them short; Job Radar does the filtering.
+  queries: ["backend developer", "python developer"]
+  posted_within_days: 3
+  results_per_source: 25
+
+sources:
+  # Every source is off until you turn it on. See docs/SOURCES.md for each one's rules.
+  naukri:       { enabled: false }
+  indeed:       { enabled: false, country: "india" }
+  remotive:     { enabled: false }
+  remoteok:     { enabled: false }
+  arbeitnow:    { enabled: false }
+  weworkremotely: { enabled: false }
+
+report:
+  top_n: 15
+  group_by_tier: true    # e.g. show "Remote in my country" first, then "Remote worldwide"
+
+storage:
+  folder: "./job-radar-data"
+  retention_days: 30     # results older than this are deleted automatically

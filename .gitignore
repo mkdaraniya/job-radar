@@ -1,0 +1,31 @@
+# --- Personal data: never commit (see PRINCIPLES.md) ---
+*.local.*
+config/*.local.yaml
+job-radar-data/
+reports/
+*.pdf
+*.docx
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
