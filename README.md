@@ -165,11 +165,12 @@ Without AI you get the same tools on the command line: `job-radar show`, `track`
   check, warning signs, custom weights
 - **Phase 1.2 ✅:** optional AI agent, tracker, fact check, market report
 - **Phase 2:** setup wizard without AI (`job-radar init`), templates for more job types
-- **Phase 3:** resume readability check, more scam and ghost-job checks
-- **Phase 4:** company career boards (Greenhouse, Lever, Ashby)
+- **Phase 3:** resume keyword and readability checks, more scam and ghost-job checks
+- **Phase 4:** company career boards (Greenhouse, Lever, Ashby), Adzuna, The Muse
 - **Phase 5:** optional AI re-ranking with your own key
+- **Phase 6:** HTML report, daily schedule, `pipx` install
 
-Full plan: [ROADMAP.md](ROADMAP.md).
+Full plan: [ROADMAP.md](ROADMAP.md). What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 ## FAQ
 
