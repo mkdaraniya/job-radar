@@ -25,6 +25,8 @@ roles:
 skills:
   # Skills a job should mention to be relevant. More matches = higher score.
   core: ["Python", "Django", "PostgreSQL", "REST API"]
+  # Optional: a job must mention at least one of these, or it is filtered out.
+  required: []
   bonus: ["Docker", "AWS", "Redis", "React"]
   # Jobs centred on these stacks are filtered out (e.g. a different main language).
   exclude_if_primary: ["Java", ".NET", "Salesforce"]
@@ -37,6 +39,9 @@ location:
   # Where you live (a country, not an address). Used to tell which "remote worldwide" jobs
   # you can actually take, e.g. a "USA only" remote job is skipped for someone in India.
   home_country: "India"
+  # Other countries where you are legally allowed to work (besides home_country). Jobs that say
+  # "must be authorised to work in the US" or "UK citizens only" are skipped unless listed here.
+  work_permits: []
   # Tiers in priority order. A job gets the score of the first tier it matches.
   # type: remote | hybrid | onsite
   tiers:
@@ -63,6 +68,9 @@ salary:
 
 job_types: ["fulltime", "contract"]   # fulltime | parttime | contract | internship
 
+# Words that make a job a "no" for you, anywhere in the title or description.
+dealbreakers: ["night shift", "service bond", "unpaid"]
+
 company:
   prefer: "product"      # product | service | any
   avoid: []              # company names to always skip
@@ -87,6 +95,11 @@ sources:
 report:
   top_n: 15
   group_by_tier: true    # e.g. show "Remote in my country" first, then "Remote worldwide"
+  min_results: 5         # fewer matches than this? The report suggests how to widen the search
+
+scoring:
+  # Optional: how much each part counts (any numbers; they are scaled to 100).
+  weights: { role: 30, skills: 30, location: 15, salary: 10, experience: 5, freshness: 5, company: 5 }
 
 storage:
   folder: "./job-radar-data"
