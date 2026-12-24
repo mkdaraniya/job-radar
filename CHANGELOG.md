@@ -15,6 +15,9 @@ profile format; the release notes will say how to update yours.
 - `private/avoid.md` (template in `examples/private/`): words you never want on a profile
 - Agent rule: go step by step, wait for "done", and keep the list in `job-radar-data/steps/`
 - `/radar-search` suggests a profile check first when there's none from the last 30 days
+- Agent rule: check a site's field limits (items, characters, options) before suggesting
+  text, confirm each change on the page afterwards, and remember learned limits in
+  `job-radar-data/site-notes/`
 
 ## [0.1.0] - 2026-12-24
 

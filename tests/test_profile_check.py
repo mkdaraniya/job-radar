@@ -86,6 +86,7 @@ def test_agent_rules_keep_profile_reading_read_only():
     command = (ROOT / ".claude/commands/radar-profile.md").read_text(encoding="utf-8")
     assert "Never ask for, type or store a password" in agents
     assert "logs in themselves" in agents and "Go step by step" in agents
+    assert "Check the site's limits before you suggest" in agents and "site-notes" in command
     assert "never change" in command.lower() and "Never click" in command
     for name in ("radar-profile", "radar-search", "radar-tailor"):
         assert (ROOT / f".claude/commands/{name}.md").exists()
