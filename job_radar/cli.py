@@ -1,4 +1,4 @@
-"""Command line: job-radar run | sources | validate | clean."""
+"""Command line for Job Radar: run, show, track, check-facts, check-profile, market, clean."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from job_radar import __version__, factcheck, market, report, storage, tracker
+from job_radar import __version__, factcheck, market, profilecheck, report, storage, tracker
 from job_radar.config import SOURCE_NAMES, ConfigError, Profile, load_profile
 from job_radar.net import ALLOWED_HOSTS, HttpClient
 from job_radar.pipeline import process
@@ -213,6 +213,25 @@ def cmd_check_facts(args) -> int:
     return 1
 
 
+def cmd_check_profile(args) -> int:
+    try:
+        text = profilecheck.load_text(args.page)
+        facts = Path(args.facts).read_text(encoding="utf-8")
+    except profilecheck.ProfileTextError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"Could not read file: {exc.filename}", file=sys.stderr)
+        return 2
+    priority: list[str] = []
+    if Path(args.profile).exists():
+        p = _load(args.profile)
+        priority = p.core_skills + p.required_skills + p.bonus_skills
+    result = profilecheck.check(text, facts, profilecheck.load_avoid(args.avoid), priority)
+    print(profilecheck.render(result))
+    return 0 if result.ok else 1
+
+
 def cmd_market(args) -> int:
     profile = _load(args.profile)
     folder = _folder(args)
@@ -260,6 +279,13 @@ def build_parser() -> argparse.ArgumentParser:
     facts = add("check-facts", cmd_check_facts, "check a draft for numbers or skills not in your resume")
     facts.add_argument("draft", help="the draft file (resume, cover letter or answers)")
     facts.add_argument("--facts", default="private/resume.md", help="your real resume or facts file")
+
+    prof = add("check-profile", cmd_check_profile,
+               "compare your own job-site profile (saved page text) with your facts")
+    prof.add_argument("page", help="your profile page saved as .txt, .md or .html")
+    prof.add_argument("--facts", default="private/resume.md", help="your real resume or facts file")
+    prof.add_argument("--avoid", default="private/avoid.md",
+                      help="words you never want on a profile, one per line (optional)")
 
     mk = add("market", cmd_market, "which skills the jobs that match you ask for")
     mk.add_argument("--reports", type=int, default=10, help="how many recent reports to use")

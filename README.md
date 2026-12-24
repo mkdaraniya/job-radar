@@ -143,6 +143,7 @@ this folder and use the Job Radar agent:
 | Command | What you get |
 | --- | --- |
 | `/radar-setup` | Your profile and private facts file, from your resume and a few questions |
+| `/radar-profile naukri` | Your own Naukri (or LinkedIn, Indeed, …) profile checked against your real facts, then fixed with you **one step at a time** |
 | `/radar-search` | Each top job read in full and scored 1–5 with evidence, gaps and red flags |
 | `/radar-tailor 3` | A tailored resume and short cover note for job 3, fact-checked |
 | `/radar-answers 3` | Copy-paste answers for job 3's application form, fact-checked |
@@ -150,13 +151,15 @@ this folder and use the Job Radar agent:
 | `/radar-track` | Your applications and follow-up reminders |
 | `/radar-market` | Skills the matching jobs ask for, with honest resume suggestions |
 
-**It prepares; you decide and click.** It never logs in, fills in forms, sends messages or
-applies. Every draft is checked against your real facts, so nothing invented reaches an employer.
+**It prepares; you decide and click.** It never logs in, never asks for a password, and never
+fills in forms, sends messages or applies. To check your own profile it reads the page you
+opened yourself (or a saved copy), and only reads. Every task you do is given one step at a
+time. Every draft is checked against your real facts, so nothing invented reaches an employer.
 The job texts and resume facts it reads go to your AI provider; it tells you so before it starts.
 Details: [docs/AGENT.md](docs/AGENT.md).
 
 Without AI you get the same tools on the command line: `job-radar show`, `track`,
-`check-facts` and `market`.
+`check-facts`, `check-profile` and `market`.
 
 ## Roadmap
 
@@ -164,6 +167,7 @@ Without AI you get the same tools on the command line: `job-radar show`, `track`
 - **Phase 1.1 ✅:** new-vs-seen jobs, filtered-out list, must-haves, deal-breakers, work-permit
   check, warning signs, custom weights
 - **Phase 1.2 ✅:** optional AI agent, tracker, fact check, market report
+- **Phase 1.3 ✅:** profile check (read your own job-site profile, read-only) and step-by-step guidance
 - **Phase 2:** setup wizard without AI (`job-radar init`), templates for more job types
 - **Phase 3:** resume keyword and readability checks, more scam and ghost-job checks
 - **Phase 4:** company career boards (Greenhouse, Lever, Ashby), Adzuna, The Muse
@@ -184,6 +188,12 @@ only use sources that are safe and fair to use.
 **Can it read my resume?** With the optional AI agent, yes: `/radar-setup` reads it, asks you to
 confirm, and keeps the facts in your own git-ignored `private/` folder. A setup without AI
 (`job-radar init`) is planned.
+
+**Can the agent read my Naukri or LinkedIn profile?** Yes, your own, read-only, and never with
+your password. You log in yourself in your own browser and open your profile. If your AI
+assistant has a browser tool, the agent reads that page; otherwise you save the page (Ctrl+S
+or Ctrl+P) or send screenshots. It compares the profile with your real facts and gives you the
+fixes one by one. You make every change yourself.
 
 **Does it send my data to an AI?** Job Radar itself never does. If you use the optional AI agent,
 the job texts and resume facts it reads go to your AI provider, and it tells you so first.

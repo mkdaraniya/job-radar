@@ -5,6 +5,9 @@ argument-hint: "[how many jobs to evaluate, default 8]"
 
 Run a job search and evaluate the best matches. Follow the hard rules in AGENTS.md (section A).
 
+0. Look in `job-radar-data/profile-checks/`. If there is no check from the last 30 days, suggest
+   `/radar-profile <their main job site>` first, so recruiters see a correct profile when they
+   apply. If they'd rather search now, go on.
 1. Run `job-radar run`. If it reports problems (no sources enabled, profile errors), help fix them.
 2. Run `job-radar show` to list the ranked jobs. Evaluate the top $ARGUMENTS jobs (default 8),
    skipping jobs already in the tracker (`job-radar track list`).

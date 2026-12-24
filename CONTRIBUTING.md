@@ -39,7 +39,7 @@ Code map:
 - `job_radar/sources/`: one file per source, each turning its data into a `Job`
 - `job_radar/pipeline.py`: dedupe, filter and score (pure functions)
 - `job_radar/report.py`, `job_radar/storage.py` and `job_radar/tracker.py`: the only places that write files
-- `job_radar/factcheck.py` and `job_radar/market.py`: local tools used by the optional AI agent
+- `job_radar/factcheck.py`, `job_radar/profilecheck.py` and `job_radar/market.py`: local tools used by the optional AI agent
 - `AGENTS.md` and `.claude/commands/`: the agent's rules and commands
 
 ## Code of conduct
