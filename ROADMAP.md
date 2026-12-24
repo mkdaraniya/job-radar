@@ -16,7 +16,8 @@ The core loop: collect → clean → filter → score → report.
 
 - **Sources:** Naukri, Indeed (India + other countries), Remotive, RemoteOK, Arbeitnow,
   We Work Remotely
-- **Polite fetching:** small result counts, delays, stop a source on HTTP 429/403, cache per run
+- **Polite fetching:** small result counts, delays, stop a source on HTTP 429/403, results
+  cached for 6 hours so a re-run doesn't ask the sites again
 - **Clean:** one schema for every source; normalise titles, locations, salary and dates;
   remove duplicates (the same job on two sites becomes one row)
 - **Filter:** wrong main stack, outside your experience range, location matching none of your
@@ -69,6 +70,12 @@ and `market` (skills the matching jobs ask for). Guide: [docs/AGENT.md](docs/AGE
 It runs only when you start it, with your own Claude Code. Job text and the skills you choose
 are then sent to the AI provider, so the agent says this clearly before it starts.
 
+Fixes from the first real search (also in this release):
+- Indian locations given only as a state code ("GJ, India") are read as the state, and the
+  description is checked for a city in your tiers
+- Naukri: optional `full_text` to fetch the full job description
+- Two more warning signs: posted by a recruitment agency, very short description
+
 ## Phase 2: Set up in two minutes 🔲
 - `job-radar init`: an interactive wizard that asks only what it needs (roles, skills,
   locations in priority order, salary, experience, job type, sources)
@@ -78,25 +85,20 @@ are then sent to the AI provider, so the agent says this clearly before it start
 - Ready-made profile templates for common roles (software, data, design, finance, sales, …)
 - Config validation with clear error messages
 
-## Phase 3: Track and improve 🔲
-- **Tracker:** mark jobs as `saved`, `applied`, `interview`, `offer`, `rejected`, with your own
-  notes; already-seen jobs are never shown as new
-- **Market and skills-gap report:** which skills, tools and titles appear most in the jobs
-  that match you, which of them are missing from your profile, and typical salary ranges.
-  Suggestions only. You decide what is true for you and what to add to your resume
+## Phase 3: Check and improve 🔲
+Already built in Phase 1.1 and 1.2: the job tracker, the market skills report, the fact check
+and the main scam warnings. Still to do:
 - **Resume keyword check (optional):** compare your resume against one job's description,
   locally, and list missing keywords. It never rewrites your resume and never adds a skill
   you didn't confirm
-- **Ghost-job and scam warnings:** flag listings that ask for a fee or deposit, have no company
-  name, ask you to message on WhatsApp/Telegram, use free email domains for "HR", promise
-  unrealistic pay, or keep being reposted
+- **Resume readability check:** check your own resume PDF locally for text that applicant
+  tracking systems can't read (broken fonts, joined letters like "ﬁ")
+- **More warning signs:** unrealistic pay, and jobs that keep being reposted
 - **Is it still open? (optional):** check the job page on its own site for "no longer
   accepting applications" before showing it
 - **Role labels:** tag each job with a simple category (Backend, Full stack, DevOps, Data, …)
   so you can scan the report faster
-- **Resume readability check:** check your own resume PDF locally for text that applicant
-  tracking systems can't read (broken fonts, joined letters like "ﬁ"), and for missing
-  keywords against a job
+- **Salary ranges** in the market report
 
 ## Phase 4: More good sources 🔲
 - Company career boards on **Greenhouse, Lever and Ashby** (official public APIs): you list
