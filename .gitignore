@@ -29,3 +29,6 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Your private facts for the AI agent (resume, answers). Never committed.
+/private/

@@ -6,11 +6,15 @@ created by Job Radar, so `job-radar clean` can never delete an unrelated folder.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import shutil
 import time
+from datetime import date
 from pathlib import Path
 
 MARKER = ".job-radar-folder"
+KEEP = {MARKER, "tracker.csv"}  # never removed by the retention clean-up
 
 
 class StorageError(Exception):
@@ -39,7 +43,7 @@ def purge_old(path: Path, retention_days: int) -> int:
     cutoff = time.time() - retention_days * 86400
     removed = 0
     for file in path.rglob("*"):
-        if file.is_file() and file.name != MARKER and file.stat().st_mtime < cutoff:
+        if file.is_file() and file.name not in KEEP and file.stat().st_mtime < cutoff:
             file.unlink()
             removed += 1
     return removed
@@ -54,3 +58,46 @@ def clean(folder: str) -> Path | None:
         raise StorageError(f"{path} was not created by Job Radar; not deleting it")
     shutil.rmtree(path)
     return path
+
+
+# ---------------------------------------------------------------- seen jobs
+
+SEEN_FILE = "seen.json"
+
+
+def _job_key(url: str) -> str:
+    # Only a short hash of the public job link is kept, never the job text or anything about you.
+    return hashlib.sha256(url.encode()).hexdigest()[:20]
+
+
+def load_seen(path: Path, retention_days: int, today: str) -> dict[str, str]:
+    """{job hash: first-seen date}. Entries older than the retention period are dropped."""
+    file = path / SEEN_FILE
+    if not file.is_file():
+        return {}
+    try:
+        data = json.loads(file.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        return {}
+    cutoff = date.fromisoformat(today).toordinal() - retention_days
+    out = {}
+    for key, day in data.items() if isinstance(data, dict) else []:
+        try:
+            if date.fromisoformat(day).toordinal() >= cutoff:
+                out[str(key)] = day
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def mark_seen(path: Path, jobs, seen: dict[str, str], today: str) -> int:
+    """Set job.is_new, remember the jobs, save. Returns how many were new."""
+    new = 0
+    for job in jobs:
+        key = _job_key(job.url)
+        job.is_new = key not in seen
+        if job.is_new:
+            seen[key] = today
+            new += 1
+    (path / SEEN_FILE).write_text(json.dumps(seen, sort_keys=True), encoding="utf-8")
+    return new

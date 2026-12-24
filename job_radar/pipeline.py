@@ -6,9 +6,10 @@ from collections import Counter
 from datetime import datetime
 
 from job_radar.config import Profile
-from job_radar.matching import best_tier, role_matches, role_partial, skills_in
+from job_radar.matching import best_tier, home_country, role_matches, role_partial, skills_in
 from job_radar.models import Job
 from job_radar.normalize import age_days, contains_term, convert_salary, norm_key
+from job_radar.warnings import permit_needed, warning_flags
 
 # ---------------------------------------------------------------- dedupe
 
@@ -63,6 +64,12 @@ def filter_reason(job: Job, profile: Profile, now: datetime) -> str | None:
             return f"main stack is {stack}"
     if not is_relevant(job, profile):
         return "not related to your roles or skills"
+    if profile.required_skills and not skills_in(job, profile.required_skills):
+        return "missing all of your must-have skills"
+    text = f"{job.title} {job.description}"
+    for word in profile.dealbreakers:
+        if contains_term(text, word):
+            return f"mentions your deal-breaker '{word}'"
     if profile.job_types and job.job_type and job.job_type not in profile.job_types:
         return f"job type is {job.job_type}"
     if profile.accept_range and (job.experience_min is not None):
@@ -74,6 +81,9 @@ def filter_reason(job: Job, profile: Profile, now: datetime) -> str | None:
         return f"older than {profile.posted_within_days} days"
     if best_tier(job, profile) is None:
         return "location matches none of your tiers"
+    country = permit_needed(job, home_country(profile), profile.work_permits)
+    if country:
+        return f"needs a work permit for {country}"
     return None
 
 
@@ -116,74 +126,80 @@ def _salary_points(job: Job, profile: Profile) -> tuple[int, str]:
 
 
 def score(job: Job, profile: Profile, now: datetime) -> Job:
+    """Score 0-100. Each part is a fraction (0-1) multiplied by its weight (scoring.weights)."""
     reasons: list[str] = []
-    total = 0
+    part: dict[str, float] = {}
 
     points, why = _role_points(job, profile)
-    total += points
+    part["role"] = points / 30
     reasons.append(why)
 
     core = skills_in(job, profile.core_skills)
     bonus = skills_in(job, profile.bonus_skills)
-    if profile.core_skills:
-        total += round(25 * len(core) / len(profile.core_skills))
-    total += min(5, 2 * len(bonus))
+    core_part = 25 * len(core) / len(profile.core_skills) if profile.core_skills else 0
+    part["skills"] = (core_part + min(5, 2 * len(bonus))) / 30
     if core:
         reasons.append(f"skills: {', '.join(core)}" + (f" + {', '.join(bonus)}" if bonus else ""))
     elif bonus:
         reasons.append(f"bonus skills: {', '.join(bonus)}")
 
     tier = best_tier(job, profile)
+    part["location"] = 0.0
     if tier is not None:
         n = len(profile.tiers)
-        total += round(15 * (n - tier) / n)
+        part["location"] = (n - tier) / n
         job.tier = profile.tiers[tier].name
         reasons.append(job.tier)
 
     points, why = _salary_points(job, profile)
-    total += points
+    part["salary"] = points / 10
     if why != "salary not listed":
         reasons.append(why)
 
     if job.experience_min is not None and profile.years is not None:
         high = job.experience_max if job.experience_max is not None else job.experience_min + 5
         if job.experience_min <= profile.years <= high:
-            total += 5
+            part["experience"] = 1.0
             reasons.append(f"experience fits ({job.experience_min:g}+ yrs asked)")
         else:
-            total += 2
+            part["experience"] = 0.4
     else:
-        total += 3
+        part["experience"] = 0.6
 
     age = age_days(job.posted_at, now)
     if age is None:
-        total += 2
+        part["freshness"] = 0.4
     else:
-        total += 5 if age <= 1 else 4 if age <= 3 else 2 if age <= 7 else 0
+        part["freshness"] = 1.0 if age <= 1 else 0.8 if age <= 3 else 0.4 if age <= 7 else 0.0
         reasons.append("posted today" if age < 1 else f"posted {int(age)}d ago")
 
     text = job.description.lower()
     kind = ("product" if any(w in text for w in _PRODUCT)
             else "service" if any(w in text for w in _SERVICE) else "")
-    if profile.company_prefer == "any":
-        total += 5
-    elif kind == profile.company_prefer:
-        total += 5
-        reasons.append(f"{kind} company signals")
+    if profile.company_prefer == "any" or kind == profile.company_prefer:
+        part["company"] = 1.0
+        if kind and profile.company_prefer != "any":
+            reasons.append(f"{kind} company signals")
     elif kind:
-        total += 1
+        part["company"] = 0.2
         reasons.append(f"looks like a {kind} company")
     else:
-        total += 3
+        part["company"] = 0.6
 
-    job.score = max(0, min(100, total))
+    weights = profile.weights
+    total = sum(weights[k] * part[k] for k in weights) / sum(weights.values()) * 100
+    job.score = max(0, min(100, round(total)))
     job.reasons = reasons
+    job.flags = warning_flags(job)
     return job
 
 
 # ---------------------------------------------------------------- all together
 
-def process(jobs: list[Job], profile: Profile, now: datetime) -> tuple[list[Job], Counter]:
+def process(jobs: list[Job], profile: Profile, now: datetime,
+            rejected: list[tuple[Job, str]] | None = None) -> tuple[list[Job], Counter]:
+    """Returns (kept jobs best first, count per drop reason). Pass `rejected` to also get each
+    dropped job with its reason."""
     unique = dedupe(jobs)
     kept: list[Job] = []
     dropped: Counter = Counter()
@@ -194,6 +210,8 @@ def process(jobs: list[Job], profile: Profile, now: datetime) -> tuple[list[Job]
         reason = filter_reason(job, profile, now)
         if reason:
             dropped[reason] += 1
+            if rejected is not None:
+                rejected.append((job, reason))
         else:
             kept.append(score(job, profile, now))
     kept.sort(key=lambda j: (-j.score, -(j.posted_at.timestamp() if j.posted_at else 0)))
