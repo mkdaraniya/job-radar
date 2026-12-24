@@ -73,8 +73,13 @@ Job Radar **finds and ranks** jobs. **You** decide and apply. It will never:
   an anonymised skills summary. Never your resume, never your identity.
 - The optional AI agent ([docs/AGENT.md](docs/AGENT.md)) runs on your own AI assistant. It
   tells you before it starts that the job texts and resume facts it reads go to your AI
-  provider. It never logs in, fills in forms, sends messages or applies, and every draft is
-  checked against your real facts (`job-radar check-facts`).
+  provider. It never logs in, asks for a password, fills in forms, sends messages or applies,
+  and every draft is checked against your real facts (`job-radar check-facts`).
+- To check **your own** job-site profile, the agent may read the profile page that **you**
+  opened, after **you** logged in yourself in your own browser, only if your AI assistant has
+  a browser tool and you agree. It only reads: it never clicks, types, edits or opens other
+  pages, and it stops at any login, OTP or CAPTCHA screen. Without a browser tool you give it a
+  saved copy or screenshots instead. Job Radar's own code never opens these sites.
 
 ## 8. Honest results
 

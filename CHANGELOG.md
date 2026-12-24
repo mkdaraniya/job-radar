@@ -4,6 +4,18 @@ All notable changes to Job Radar are listed here. Versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may change the
 profile format; the release notes will say how to update yours.
 
+## [Unreleased]
+
+### Added
+- `/radar-profile <site>`: the agent checks your own job-site profile (Naukri, LinkedIn, Indeed,
+  …) against your real facts and gives you the fixes one step at a time. You log in yourself;
+  it never asks for a password and only reads the page you opened, or a saved copy
+- `job-radar check-profile <page>`: the same check without AI, on a saved .html, .txt or .md
+  page. Never prints phone numbers or emails
+- `private/avoid.md` (template in `examples/private/`): words you never want on a profile
+- Agent rule: go step by step, wait for "done", and keep the list in `job-radar-data/steps/`
+- `/radar-search` suggests a profile check first when there's none from the last 30 days
+
 ## [0.1.0] - 2026-12-24
 
 First public release.

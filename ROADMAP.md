@@ -76,6 +76,19 @@ Fixes from the first real search (also in this release):
 - Naukri: optional `full_text` to fetch the full job description
 - Two more warning signs: posted by a recruitment agency, very short description
 
+## Phase 1.3: Profile check and step-by-step help ✅
+- **`/radar-profile <site>`:** the agent reads your own profile on a job site and compares it
+  with your real facts: what to keep, change (exact text), remove and ask about
+  - you log in yourself in your own browser; the agent never sees a password
+  - with a browser tool it only reads the page you opened (no clicks, no typing, no other
+    pages, stops at login/OTP/CAPTCHA screens); otherwise a saved page or screenshots
+- **`job-radar check-profile`:** the same check without AI, on a saved page (.html, .txt, .md):
+  words you never want on a profile (`private/avoid.md`), dates or skills not in your facts,
+  and real skills the profile is missing. Phone numbers and emails are never printed
+- **Step by step:** every task you do comes one step at a time, waiting for "done", with the
+  list saved in `job-radar-data/steps/` so you can continue later
+- `/radar-search` suggests a profile check first if there's none from the last 30 days
+
 ## Phase 2: Set up in two minutes 🔲
 - `job-radar init`: an interactive wizard that asks only what it needs (roles, skills,
   locations in priority order, salary, experience, job type, sources)
