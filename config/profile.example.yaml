@@ -85,7 +85,9 @@ search:
 sources:
   # Every source is off until you turn it on. See docs/SOURCES.md for each one's rules.
   # Naukri / Indeed need: pip install "job-radar[jobsites]". `location` is optional.
-  naukri:       { enabled: false, location: "" }
+  # Naukri full_text: true reads each job's full description (better filtering, one extra
+  # request per job, slower). Off by default.
+  naukri:       { enabled: false, location: "", full_text: false }
   indeed:       { enabled: false, country: "india", location: "" }
   remotive:     { enabled: false }
   remoteok:     { enabled: false }

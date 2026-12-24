@@ -23,7 +23,7 @@ SITE_URLS = {
 def collect(name: str, profile: Profile, client: HttpClient, cache: ResponseCache,
             scraper=None) -> SourceResult:
     if name in jobsites.LABELS:
-        return jobsites.collect(name, profile, scraper=scraper)
+        return jobsites.collect(name, profile, scraper=scraper, cache=cache)
 
     module = FEEDS[name]
     # Feeds are downloaded whole; nothing about you is sent, not even your search terms.

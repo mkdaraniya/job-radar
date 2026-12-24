@@ -72,17 +72,24 @@ def test_permit_filter_reason(profile):
     ({"description": "Pay a registration fee of Rs 2000"}, "asks for a fee or deposit (possible scam)"),
     ({"description": "Send CV on WhatsApp"}, "asks to apply on WhatsApp/Telegram"),
     ({"description": "Mail hr.jobs@gmail.com"}, "recruiter uses a free email address"),
+    ({"company": "Seacross Recruitment Services"},
+     "posted by a recruitment agency (real employer not named)"),
+    ({"description": "PHP. Work from home."}, "very short description: ask for the full job details first"),
 ])
 def test_warning_flags(kw, flag):
     assert flag in warning_flags(make(**kw))
 
 
+LONG = "Python Django PostgreSQL REST API. " * 20
+
+
 def test_clean_job_has_no_flags():
-    assert warning_flags(make()) == []
+    assert warning_flags(make(description=LONG)) == []
 
 
 def test_flags_attached_by_score(profile):
-    assert score(make(company="Confidential"), profile, NOW).flags == ["company name hidden"]
+    job = score(make(company="Confidential", description=LONG), profile, NOW)
+    assert job.flags == ["company name hidden"]
 
 
 # ---------------------------------------------------------------- weights

@@ -48,6 +48,7 @@ class SourceSettings:
     enabled: bool = False
     country: str = ""   # Indeed only, e.g. "india", "usa", "uk"
     location: str = ""  # Naukri / Indeed only, e.g. "Ahmedabad" (optional)
+    full_text: bool = False  # Naukri only: fetch each job's full description (one extra request per job)
 
 
 @dataclass
@@ -105,7 +106,7 @@ _SCHEMA = {
     "storage": {"folder", "retention_days"},
 }
 _TIER_KEYS = {"name", "type", "countries", "cities"}
-_SOURCE_KEYS = {"enabled", "country", "location"}
+_SOURCE_KEYS = {"enabled", "country", "location", "full_text"}
 
 
 def _unknown_key(path: str, key: str) -> ConfigError:
@@ -245,6 +246,7 @@ def parse_profile(raw) -> Profile:
             enabled=bool(s.get("enabled", False)),
             country=str(s.get("country") or ""),
             location=str(s.get("location") or ""),
+            full_text=bool(s.get("full_text", False)),
         )
 
     weights = dict(DEFAULT_WEIGHTS)
