@@ -16,6 +16,9 @@ HIDDEN_COMPANY = (
     "stealth", "private company", "company name withheld",
 )
 
+AGENCY_WORDS = ("recruitment", "recruiters", "staffing", "placement", "manpower", "consultancy",
+                "consultants", "hr services", "hr solutions", "talent acquisition", "hiring partner")
+
 _FEE = re.compile(
     r"\b(registration|joining|training|processing|security)\s+(fee|deposit|charges?)\b"
     r"|\bpay\s+(a\s+)?(fee|deposit)\b|\brefundable\s+deposit\b", re.I)
@@ -51,6 +54,10 @@ def warning_flags(job: Job) -> list[str]:
     flags = []
     if company_hidden(job):
         flags.append("company name hidden")
+    elif any(word in job.company.lower() for word in AGENCY_WORDS):
+        flags.append("posted by a recruitment agency (real employer not named)")
+    if len(job.description.strip()) < 300:
+        flags.append("very short description: ask for the full job details first")
     if _FEE.search(text):
         flags.append("asks for a fee or deposit (possible scam)")
     if _CHAT.search(text):

@@ -74,7 +74,7 @@ def test_jobsites_collect_sends_only_search_settings(profile):
     result = jobsites.collect("naukri", profile, scraper=fake_scraper, sleep=lambda s: None)
     assert len(calls) == len(profile.queries)
     allowed = {"site_name", "search_term", "results_wanted", "hours_old", "description_format",
-               "verbose", "location", "country_indeed"}
+               "verbose", "location", "country_indeed", "fetch_description"}
     assert set(calls[0]) <= allowed  # never proxies, cookies or user data
     assert result.jobs[0].location == "Ahmedabad, India"
     assert result.error == ""

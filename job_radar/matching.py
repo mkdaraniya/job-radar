@@ -38,6 +38,29 @@ CITY_ALIASES = {
     "hyderabad": ("secunderabad", "hitech city"),
 }
 
+# Indian states and their two-letter codes (Indeed often gives only "GJ, India").
+INDIA_STATES = {
+    "AP": "Andhra Pradesh", "AS": "Assam", "BR": "Bihar", "CH": "Chandigarh", "CT": "Chhattisgarh",
+    "DL": "Delhi", "GA": "Goa", "GJ": "Gujarat", "HR": "Haryana", "HP": "Himachal Pradesh",
+    "JH": "Jharkhand", "JK": "Jammu and Kashmir", "KA": "Karnataka", "KL": "Kerala",
+    "MP": "Madhya Pradesh", "MH": "Maharashtra", "OR": "Odisha", "OD": "Odisha", "PB": "Punjab",
+    "RJ": "Rajasthan", "TN": "Tamil Nadu", "TS": "Telangana", "TG": "Telangana",
+    "UP": "Uttar Pradesh", "UK": "Uttarakhand", "UL": "Uttarakhand", "WB": "West Bengal",
+}
+_STATE_NAMES = {name.lower() for name in INDIA_STATES.values()}
+
+
+def expand_state_codes(location: str) -> str:
+    """'GJ, India' → 'Gujarat, India'. Only whole comma-separated parts are replaced."""
+    parts = [p.strip() for p in location.split(",")]
+    return ", ".join(INDIA_STATES.get(p, p) if len(p) == 2 and p.isupper() else p for p in parts)
+
+
+def _city_unknown(location: str) -> bool:
+    """True when a location names only a state and/or country, not a city."""
+    parts = [p.strip().lower() for p in location.split(",") if p.strip()]
+    return bool(parts) and all(p in _STATE_NAMES or p in ("india", "remote") for p in parts)
+
 
 def _tokens(text: str) -> set[str]:
     text = text.lower()
@@ -115,7 +138,13 @@ def tier_matches(job: Job, tier: LocationTier, home: str) -> bool:
     places = list(tier.cities or tier.countries)
     for city in tier.cities:
         places += CITY_ALIASES.get(city.lower(), ())
-    return _mentions(location, places)
+    if _mentions(location, places):
+        return True
+    # Only a state is given: look for one of your cities in the job description instead.
+    if tier.cities and _city_unknown(location):
+        cities = [c for c in places if c.lower() not in _STATE_NAMES]
+        return _mentions(job.description[:3000], cities)
+    return False
 
 
 def best_tier(job: Job, profile: Profile) -> int | None:

@@ -11,9 +11,12 @@ We never read those columns, so they are never stored or shown.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 
 from job_radar.config import Profile
+from job_radar.matching import expand_state_codes
 from job_radar.models import Job, SourceResult
 from job_radar.normalize import (
     clean_text,
@@ -62,7 +65,7 @@ def row_to_job(site: str, row: dict) -> Job | None:
     url, title = clean_text(row.get("job_url")), clean_text(row.get("title"))
     if not url or not title:
         return None
-    location = clean_text(row.get("location"))
+    location = expand_state_codes(clean_text(row.get("location")))
     wfh = clean_text(row.get("work_from_home_type"))
     description = clean_text(row.get("description"))
     skills = clean_text(row.get("skills"))
@@ -89,7 +92,30 @@ def row_to_job(site: str, row: dict) -> Job | None:
     )
 
 
-def collect(site: str, profile: Profile, scraper=None, sleep=time.sleep) -> SourceResult:
+def _cache_key(params: dict) -> str:
+    return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:24]
+
+
+def _json_safe(rows: list[dict]) -> list[dict]:
+    out = []
+    for row in rows:
+        clean = {}
+        for k, v in row.items():
+            if isinstance(v, float) and v != v:
+                v = None
+            elif hasattr(v, "isoformat"):
+                v = v.isoformat()
+            elif not isinstance(v, (str, int, float, bool, type(None))):
+                v = str(v)
+            clean[k] = v
+        out.append(clean)
+    return out
+
+
+def collect(site: str, profile: Profile, scraper=None, sleep=time.sleep,
+            cache=None) -> SourceResult:
+    """`cache` (a ResponseCache) keeps results for 6 hours, so re-runs don't ask the site again.
+    Only the columns in _FIELDS are cached: never recruiters' emails or addresses."""
     settings = profile.sources[site]
     result = SourceResult(source=site)
     scraper = scraper or _load_scraper()
@@ -110,19 +136,29 @@ def collect(site: str, profile: Profile, scraper=None, sleep=time.sleep) -> Sour
             params["location"] = settings.location
         if site == "indeed":
             params["country_indeed"] = settings.country or "india"
+        if site == "naukri" and settings.full_text:
+            params["fetch_description"] = True
         result.sent.setdefault("search terms", []).append(query)
         for key in ("location", "country_indeed"):
             if key in params:
                 result.sent[key] = params[key]
 
-        if i:
-            sleep(3)
-        try:
-            frame = scraper(**params)
-        except Exception as exc:  # noqa: BLE001  the collector raises many kinds of errors
-            result.error = f"stopped: {type(exc).__name__}"
-            break
-        rows, errors = _rows(frame)
+        key = f"jobsites:{site}:{_cache_key(params)}"
+        cached = cache.get(key) if cache else None
+        if cached is not None:
+            rows, errors = json.loads(cached), {}
+        else:
+            if i:
+                sleep(3)
+            try:
+                frame = scraper(**params)
+            except Exception as exc:  # noqa: BLE001  the collector raises many kinds of errors
+                result.error = f"stopped: {type(exc).__name__}"
+                break
+            rows, errors = _rows(frame)
+            rows = _json_safe(rows)
+            if cache and not errors:
+                cache.put(key, json.dumps(rows).encode())
         country = "India" if site == "naukri" else (settings.country or "india").title()
         for row in rows:
             job = row_to_job(site, row)
