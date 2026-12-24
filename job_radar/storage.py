@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 MARKER = ".job-radar-folder"
+KEEP = {MARKER, "tracker.csv"}  # never removed by the retention clean-up
 
 
 class StorageError(Exception):
@@ -42,7 +43,7 @@ def purge_old(path: Path, retention_days: int) -> int:
     cutoff = time.time() - retention_days * 86400
     removed = 0
     for file in path.rglob("*"):
-        if file.is_file() and file.name != MARKER and file.stat().st_mtime < cutoff:
+        if file.is_file() and file.name not in KEEP and file.stat().st_mtime < cutoff:
             file.unlink()
             removed += 1
     return removed

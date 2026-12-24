@@ -52,7 +52,7 @@ Ideas found by reviewing other job-search projects (ideas only, no code copied):
   the search (more days, more titles, another location tier)
 - **Your own weights:** optional `scoring.weights` to make salary, location or skills count more
 
-## Phase 1.2: Safe AI agent (optional) 🔲
+## Phase 1.2: Safe AI agent (optional) ✅
 A ready-made [Claude Code](https://claude.com/claude-code) agent file in the repo, for people
 who want an AI to read the shortlist like a recruiter would:
 - runs `job-radar run`, then reads the full description of each top job
@@ -61,6 +61,10 @@ who want an AI to read the shortlist like a recruiter would:
 - suggests keywords to add to your resume (only skills you confirm you have) and drafts a
   short cover note for the jobs you pick
 - **never** logs in, fills in forms, sends messages or applies. You apply yourself
+
+Also built for it (and usable without AI): `job-radar show`, `track` (saved → applied →
+interview → offer, with follow-up reminders), `check-facts` (flags invented numbers or skills)
+and `market` (skills the matching jobs ask for). Guide: [docs/AGENT.md](docs/AGENT.md).
 
 It runs only when you start it, with your own Claude Code. Job text and the skills you choose
 are then sent to the AI provider, so the agent says this clearly before it starts.
