@@ -32,7 +32,9 @@ one of these rules, it does not get merged.
 - When you build your profile from a resume, the file is **read on your machine only**.
 - Job Radar extracts skills, job titles and years of experience, **shows them to you for
   review**, and saves only what you approve into your local config.
-- The resume file itself and its full text are **never copied, stored or uploaded**.
+- The resume file itself and its full text are **never copied, stored or uploaded** by Job Radar.
+- If you use the optional AI agent, you keep your own facts file in `private/` (git-ignored). It
+  is yours: Job Radar's code never uploads it, and you can delete it any time.
 
 ## 4. Storage is local, minimal and easy to delete
 
@@ -69,6 +71,10 @@ Job Radar **finds and ranks** jobs. **You** decide and apply. It will never:
   from your local `.env` file and is never printed, logged or saved anywhere else.
 - Before anything is sent, Job Radar shows **exactly what will be sent**: public job text plus
   an anonymised skills summary. Never your resume, never your identity.
+- The optional AI agent ([docs/AGENT.md](docs/AGENT.md)) runs on your own AI assistant. It
+  tells you before it starts that the job texts and resume facts it reads go to your AI
+  provider. It never logs in, fills in forms, sends messages or applies, and every draft is
+  checked against your real facts (`job-radar check-facts`).
 
 ## 8. Honest results
 

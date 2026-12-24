@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -137,6 +138,39 @@ CSV_FIELDS = ["score", "new", "title", "company", "location", "work_mode", "sala
               "posted", "source", "url", "why", "warnings"]
 
 
+def job_record(rank: int, job: Job) -> dict:
+    """One job as plain data for the AI agent and other tools."""
+    return {
+        "rank": rank, "score": job.score, "new": job.is_new, "title": job.title,
+        "company": job.company, "location": job.location, "work_mode": job.work_mode,
+        "tier": job.tier, "salary": _salary(job), "job_type": job.job_type,
+        "posted": job.posted_at.date().isoformat() if job.posted_at else "",
+        "source": _source(job), "url": _safe_url(job.url), "why": job.reasons,
+        "warnings": job.flags, "tags": job.tags, "description": job.description[:8000],
+    }
+
+
+def write_json(reports: Path, stem: str, kept: list[Job], now: datetime) -> Path:
+    data = {"generated": now.isoformat(timespec="seconds"),
+            "note": "Public job listings, saved on your computer by Job Radar.",
+            "jobs": [job_record(i, j) for i, j in enumerate(kept, 1)]}
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    path = reports / f"{stem}.json"
+    path.write_text(text, encoding="utf-8")
+    (reports / "latest.json").write_text(text, encoding="utf-8")
+    return path
+
+
+def load_latest(folder: Path) -> list[dict]:
+    path = folder / "reports" / "latest.json"
+    if not path.is_file():
+        return []
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("jobs", [])
+    except (ValueError, OSError):
+        return []
+
+
 FILTERED_FIELDS = ["reason", "title", "company", "location", "work_mode", "posted", "source", "url"]
 
 
@@ -148,6 +182,7 @@ def write(folder: Path, kept: list[Job], dropped: Counter, results: list[SourceR
     stem = f"report-{now:%Y%m%d-%H%M%S}"
     md_path, csv_path = reports / f"{stem}.md", reports / f"{stem}.csv"
     md_path.write_text(markdown(kept, dropped, results, profile, now), encoding="utf-8")
+    write_json(reports, stem, kept, now)
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
         writer.writeheader()
