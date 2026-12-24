@@ -52,12 +52,21 @@ def cmd_run(args) -> int:
         print(f"{len(result.jobs)} listings" + (f" ({result.error})" if result.error else ""))
 
     now = datetime.now(timezone.utc)
-    kept, dropped = process([j for r in results for j in r.jobs], profile, now)
-    md_path, csv_path = report.write(folder, kept, dropped, results, profile, now)
+    rejected: list = []
+    kept, dropped = process([j for r in results for j in r.jobs], profile, now, rejected)
+    today = now.date().isoformat()
+    seen = storage.load_seen(folder, profile.retention_days, today)
+    new = storage.mark_seen(folder, kept, seen, today)
+    md_path, csv_path = report.write(folder, kept, dropped, results, profile, now, rejected)
 
-    print(f"\nKept {len(kept)} of {sum(len(r.jobs) for r in results)} listings. Top matches:")
+    print(f"\nKept {len(kept)} of {sum(len(r.jobs) for r in results)} listings "
+          f"({new} new since your last run). Top matches:")
     for job in kept[:5]:
-        print(f"  {job.score:>3}  {job.title} · {job.company} · {job.tier}")
+        mark = "🆕" if job.is_new else "  "
+        warn = "  ⚠️ " + job.flags[0] if job.flags else ""
+        print(f"  {job.score:>3} {mark} {job.title} · {job.company} · {job.tier}{warn}")
+    for tip in report.hints(kept, dropped, results, profile):
+        print(f"  tip: {tip}")
     print(f"\nReport: {md_path}\nCSV:    {csv_path}")
     return 0
 

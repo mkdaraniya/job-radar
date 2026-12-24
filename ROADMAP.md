@@ -34,7 +34,7 @@ The core loop: collect → clean → filter → score → report.
 - **CLI:** `job-radar run`, `job-radar validate`, `job-radar sources`, `job-radar clean`
 - **Tests:** saved sample responses for every source; no network in CI
 
-## Phase 1.1: Sharper results 🔲
+## Phase 1.1: Sharper results ✅
 Ideas found by reviewing other job-search projects (ideas only, no code copied):
 - **New vs. seen:** remember which jobs you've already seen (only a hash of the job link and
   the date, stored locally) and mark new ones as 🆕 in the report
@@ -42,6 +42,8 @@ Ideas found by reviewing other job-search projects (ideas only, no code copied):
   nothing good was thrown away
 - **Must-have skills and deal-breakers:** `skills.required` (a job must mention at least one) and
   `dealbreakers` (words like "night shift", "service bond", "unpaid" that drop a job)
+- **Warning signs:** hidden company name, asks for a fee or deposit, asks to apply on
+  WhatsApp/Telegram, recruiter uses a free email address (shown, never hidden silently)
 - **Work-permit check:** drop remote jobs that say "must be authorised to work in the US",
   "citizens only" or "no visa sponsorship" when that doesn't fit you
 - **Hidden-company flag:** mark listings where the company is "Leading client",

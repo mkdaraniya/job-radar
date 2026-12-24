@@ -97,6 +97,7 @@ location:
     - { name: "Remote in my country", type: remote, countries: ["India"] }
     - { name: "Remote worldwide",     type: remote, countries: ["any"] }
 salary: { currency: "INR", period: "year", minimum: 1200000 }
+dealbreakers: ["night shift", "service bond"]
 sources:
   remotive: { enabled: true }
 ```
@@ -125,8 +126,11 @@ job-radar clean                   # delete all stored results
 
 The report is saved in `job-radar-data/reports/` as Markdown and CSV. It shows:
 - the top jobs grouped by your location priority, each with its score, the reasons and the apply link
+- 🆕 for jobs you haven't seen in an earlier run
+- ⚠️ warning signs: hidden company name, fee or deposit requests, "apply on WhatsApp", free-email recruiters
 - every source's status and **exactly what was sent to it**
-- how many jobs were filtered out, and why
+- how many jobs were filtered out and why, with every dropped job in a separate `-filtered.csv`
+- ideas to widen the search when there are only a few matches
 
 Coming in Phase 2: `job-radar init` (answer a few questions) and
 `job-radar init --from-resume cv.pdf` (pre-fill from your resume, locally).

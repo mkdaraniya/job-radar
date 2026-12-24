@@ -40,15 +40,50 @@ def _source(job: Job) -> str:
 
 
 def _table(jobs: list[Job]) -> list[str]:
-    lines = ["| Score | Job | Company | Location | Salary | Why | Source |",
-             "| ---: | --- | --- | --- | --- | --- | --- |"]
+    lines = ["| Score | Job | Company | Location | Salary | Why | Warnings | Source |",
+             "| ---: | --- | --- | --- | --- | --- | --- | --- |"]
     for job in jobs:
+        new = "🆕 " if job.is_new else ""
+        warn = "⚠️ " + "; ".join(job.flags) if job.flags else ""
         lines.append(
-            f"| **{job.score}** | [{_cell(job.title)}]({_safe_url(job.url)}) | {_cell(job.company)} | "
-            f"{_cell(job.location)} ({job.work_mode}) | {_salary(job)} | "
-            f"{_cell('; '.join(job.reasons))} | {_source(job)} |"
+            f"| **{job.score}** | {new}[{_cell(job.title)}]({_safe_url(job.url)}) | "
+            f"{_cell(job.company)} | {_cell(job.location)} ({job.work_mode}) | {_salary(job)} | "
+            f"{_cell('; '.join(job.reasons))} | {_cell(warn)} | {_source(job)} |"
         )
     return lines
+
+
+_HINTS = {
+    "not related to your roles or skills":
+        "Add more titles under `roles` or more skills under `skills.core`, or try other `search.queries`.",
+    "location matches none of your tiers":
+        "Add another location tier (another city, hybrid, or remote worldwide).",
+    "older than": "Raise `search.posted_within_days` (for example to 7 or 14).",
+    "experience required is outside your range": "Widen `experience.accept_range`.",
+    "missing all of your must-have skills": "Shorten the `skills.required` list.",
+    "mentions your deal-breaker": "Check your `dealbreakers` list isn't too broad.",
+    "needs a work permit": "Add countries you can legally work in to `location.work_permits`.",
+    "main stack is": "Check `skills.exclude_if_primary` isn't too broad.",
+    "job type is": "Add more `job_types` (for example contract).",
+}
+
+
+def hints(kept: list[Job], dropped: Counter, results: list[SourceResult], profile: Profile) -> list[str]:
+    """Suggestions when a run finds fewer than `report.min_results` jobs."""
+    if len(kept) >= profile.min_results:
+        return []
+    out = []
+    for reason, _count in dropped.most_common():
+        for key, text in _HINTS.items():
+            if reason.startswith(key) and text not in out:
+                out.append(f"{text} ({dropped[reason]} jobs: {reason})")
+        if len(out) >= 3:
+            break
+    if len(profile.enabled_sources()) < 4:
+        out.append("Turn on more sources under `sources` (see docs/SOURCES.md).")
+    if any(r.error for r in results):
+        out.append("Some sources had errors; try again later.")
+    return out
 
 
 def markdown(kept: list[Job], dropped: Counter, results: list[SourceResult],
@@ -56,8 +91,15 @@ def markdown(kept: list[Job], dropped: Counter, results: list[SourceResult],
     top = kept[: profile.top_n]
     out = [f"# Job Radar report: {now:%d %b %Y, %H:%M}", ""]
     total = sum(len(r.jobs) for r in results)
-    out.append(f"Found **{total}** listings, kept **{len(kept)}**, showing the top **{len(top)}**.")
+    new = sum(1 for j in kept if j.is_new)
+    out.append(f"Found **{total}** listings, kept **{len(kept)}** (🆕 **{new}** new since your last "
+               f"run), showing the top **{len(top)}**.")
     out.append("")
+    tips = hints(kept, dropped, results, profile)
+    if tips:
+        out += ["> **Few matches this time. Ideas to widen the search:**", ">"]
+        out += [f"> - {t}" for t in tips]
+        out.append("")
 
     if profile.group_by_tier:
         for tier in profile.tiers:
@@ -79,7 +121,9 @@ def markdown(kept: list[Job], dropped: Counter, results: list[SourceResult],
     out.append("")
 
     if dropped:
-        out += ["## Filtered out", "", "| Reason | Jobs |", "| --- | ---: |"]
+        out += ["## Filtered out", "", "Every dropped job, with its reason, is in the "
+                "`-filtered.csv` file next to this report.", "",
+                "| Reason | Jobs |", "| --- | ---: |"]
         out += [f"| {reason} | {count} |" for reason, count in dropped.most_common()]
         out.append("")
 
@@ -89,15 +133,19 @@ def markdown(kept: list[Job], dropped: Counter, results: list[SourceResult],
     return "\n".join(out)
 
 
-CSV_FIELDS = ["score", "title", "company", "location", "work_mode", "salary", "tier", "posted",
-              "source", "url", "why"]
+CSV_FIELDS = ["score", "new", "title", "company", "location", "work_mode", "salary", "tier",
+              "posted", "source", "url", "why", "warnings"]
+
+
+FILTERED_FIELDS = ["reason", "title", "company", "location", "work_mode", "posted", "source", "url"]
 
 
 def write(folder: Path, kept: list[Job], dropped: Counter, results: list[SourceResult],
-          profile: Profile, now: datetime) -> tuple[Path, Path]:
+          profile: Profile, now: datetime,
+          rejected: list[tuple[Job, str]] | None = None) -> tuple[Path, Path]:
     reports = folder / "reports"
     reports.mkdir(parents=True, exist_ok=True)
-    stem = f"report-{now:%Y%m%d-%H%M}"
+    stem = f"report-{now:%Y%m%d-%H%M%S}"
     md_path, csv_path = reports / f"{stem}.md", reports / f"{stem}.csv"
     md_path.write_text(markdown(kept, dropped, results, profile, now), encoding="utf-8")
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
@@ -109,5 +157,17 @@ def write(folder: Path, kept: list[Job], dropped: Counter, results: list[SourceR
                 "location": job.location, "work_mode": job.work_mode, "salary": _salary(job),
                 "tier": job.tier, "posted": job.posted_at.date().isoformat() if job.posted_at else "",
                 "source": _source(job), "url": _safe_url(job.url), "why": "; ".join(job.reasons),
+                "new": "yes" if job.is_new else "", "warnings": "; ".join(job.flags),
             }.items()})
+    if rejected is not None:
+        with (reports / f"{stem}-filtered.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=FILTERED_FIELDS)
+            writer.writeheader()
+            for job, reason in sorted(rejected, key=lambda r: r[1]):
+                writer.writerow({k: _csv_safe(v) for k, v in {
+                    "reason": reason, "title": job.title, "company": job.company,
+                    "location": job.location, "work_mode": job.work_mode,
+                    "posted": job.posted_at.date().isoformat() if job.posted_at else "",
+                    "source": _source(job), "url": _safe_url(job.url),
+                }.items()})
     return md_path, csv_path

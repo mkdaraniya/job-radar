@@ -17,6 +17,9 @@ WORK_MODES = ("remote", "hybrid", "onsite")
 JOB_TYPES = ("fulltime", "parttime", "contract", "internship")
 PERIODS = ("year", "month", "hour")
 SOURCE_NAMES = ("naukri", "indeed", "remotive", "remoteok", "arbeitnow", "weworkremotely")
+WEIGHT_NAMES = ("role", "skills", "location", "salary", "experience", "freshness", "company")
+DEFAULT_WEIGHTS = {"role": 30, "skills": 30, "location": 15, "salary": 10, "experience": 5,
+                   "freshness": 5, "company": 5}
 
 PERSONAL_KEYS = {
     "name", "full_name", "first_name", "last_name", "email", "mail", "phone", "mobile",
@@ -54,11 +57,13 @@ class Profile:
     rank_lower_roles: list[str]
     exclude_roles: list[str]
     core_skills: list[str]
+    required_skills: list[str]
     bonus_skills: list[str]
     exclude_stacks: list[str]
     years: float | None
     accept_range: tuple[float, float] | None
     home_country: str
+    work_permits: list[str]
     tiers: list[LocationTier]
     salary_currency: str
     salary_period: str
@@ -67,12 +72,15 @@ class Profile:
     job_types: list[str]
     company_prefer: str
     company_avoid: list[str]
+    dealbreakers: list[str]
     queries: list[str]
     posted_within_days: int
     results_per_source: int
     sources: dict[str, SourceSettings]
     top_n: int
     group_by_tier: bool
+    min_results: int
+    weights: dict[str, float]
     storage_folder: str
     retention_days: int
 
@@ -83,15 +91,17 @@ class Profile:
 # Allowed keys per section. A nested dict means "this key holds a mapping with these keys".
 _SCHEMA = {
     "roles": {"primary", "secondary", "rank_lower", "exclude"},
-    "skills": {"core", "bonus", "exclude_if_primary"},
+    "skills": {"core", "required", "bonus", "exclude_if_primary"},
     "experience": {"years", "accept_range"},
-    "location": {"home_country", "tiers"},
+    "location": {"home_country", "work_permits", "tiers"},
     "salary": {"currency", "period", "minimum", "target"},
     "job_types": None,
+    "dealbreakers": None,
+    "scoring": {"weights"},
     "company": {"prefer", "avoid"},
     "search": {"queries", "posted_within_days", "results_per_source"},
     "sources": set(SOURCE_NAMES),
-    "report": {"top_n", "group_by_tier"},
+    "report": {"top_n", "group_by_tier", "min_results"},
     "storage": {"folder", "retention_days"},
 }
 _TIER_KEYS = {"name", "type", "countries", "cities"}
@@ -167,6 +177,7 @@ def parse_profile(raw) -> Profile:
     search = _section(raw, "search")
     src = _section(raw, "sources")
     rep = _section(raw, "report")
+    scoring = _section(raw, "scoring")
     sto = _section(raw, "storage")
 
     primary = _str_list(roles.get("primary"), "roles.primary")
@@ -236,6 +247,16 @@ def parse_profile(raw) -> Profile:
             location=str(s.get("location") or ""),
         )
 
+    weights = dict(DEFAULT_WEIGHTS)
+    raw_weights = scoring.get("weights") or {}
+    if not isinstance(raw_weights, dict):
+        raise ConfigError("'scoring.weights' must look like { salary: 20, skills: 30 }")
+    _check_keys(raw_weights, set(WEIGHT_NAMES), "scoring.weights.")
+    for key, value in raw_weights.items():
+        weights[key] = _number(value, f"scoring.weights.{key}") or 0.0
+    if not any(weights.values()):
+        raise ConfigError("'scoring.weights' cannot all be 0")
+
     results = int(_number(search.get("results_per_source"), "search.results_per_source", 1) or 25)
     if results > 100:
         raise ConfigError("'search.results_per_source' can be at most 100")
@@ -246,11 +267,13 @@ def parse_profile(raw) -> Profile:
         rank_lower_roles=_str_list(roles.get("rank_lower"), "roles.rank_lower"),
         exclude_roles=_str_list(roles.get("exclude"), "roles.exclude"),
         core_skills=core,
+        required_skills=_str_list(skills.get("required"), "skills.required"),
         bonus_skills=_str_list(skills.get("bonus"), "skills.bonus"),
         exclude_stacks=_str_list(skills.get("exclude_if_primary"), "skills.exclude_if_primary"),
         years=_number(exp.get("years"), "experience.years"),
         accept_range=accept_range,
         home_country=str(loc.get("home_country") or ""),
+        work_permits=_str_list(loc.get("work_permits"), "location.work_permits"),
         tiers=tiers,
         salary_currency=str(sal.get("currency") or "").upper(),
         salary_period=period,
@@ -259,6 +282,7 @@ def parse_profile(raw) -> Profile:
         job_types=job_types,
         company_prefer=prefer,
         company_avoid=_str_list(comp.get("avoid"), "company.avoid"),
+        dealbreakers=_str_list(raw.get("dealbreakers"), "dealbreakers"),
         queries=queries,
         posted_within_days=int(
             _number(search.get("posted_within_days"), "search.posted_within_days", 1) or 7
@@ -267,6 +291,9 @@ def parse_profile(raw) -> Profile:
         sources=sources,
         top_n=int(_number(rep.get("top_n"), "report.top_n", 1) or 15),
         group_by_tier=bool(rep.get("group_by_tier", True)),
+        min_results=5 if rep.get("min_results") is None
+        else int(_number(rep.get("min_results"), "report.min_results", 0)),
+        weights=weights,
         storage_folder=str(sto.get("folder") or "./job-radar-data"),
         retention_days=int(_number(sto.get("retention_days"), "storage.retention_days", 1) or 30),
     )

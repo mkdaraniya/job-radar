@@ -30,6 +30,8 @@ class Job:
     score: int = 0
     reasons: list[str] = field(default_factory=list)
     tier: str = ""
+    flags: list[str] = field(default_factory=list)   # warning signs, shown next to the job
+    is_new: bool = True                               # not seen in an earlier run
 
 
 @dataclass
