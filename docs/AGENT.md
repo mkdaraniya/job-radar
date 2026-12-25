@@ -41,7 +41,9 @@ Recruiters see your job-site profile before your resume, so it should match your
 3. It compares every section with `private/resume.md` and lists what to **keep**, **change**
    (with the exact text to paste), **remove** and **ask** you about. Words you never want on a
    profile (for example an unfinished degree) go in `private/avoid.md`.
-4. It gives you **one step at a time** and waits for "done". The list is saved in
+4. Before suggesting text, it checks each field's limits (how many roles or locations, how
+   many characters) and remembers what it learns in `job-radar-data/site-notes/`.
+5. It gives you **one step at a time** and waits for "done". The list is saved in
    `job-radar-data/steps/`, so you can stop and continue the next day.
 
 Some sites don't allow automated tools at all. If in doubt, use the saved page: it works the
